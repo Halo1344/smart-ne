@@ -1,0 +1,330 @@
+{
+  "title": "Smart NE – Multi Battery Control",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Smart NE",
+        "description": "Select total power at the grid connection, not a phase or PV production. Internal import is positive, export negative. Setup sends no commands.",
+        "data": {
+          "name": "Name",
+          "meter": "Grid power sensor",
+          "meter_reverse": "Reverse sign (import negative)",
+          "backup": "Backup grid power sensor (optional)",
+          "backup_reverse": "Reverse backup sensor sign"
+        }
+      },
+      "adapter": {
+        "title": "Battery interface",
+        "description": "indevolt = official HA actions; signed_number = documented bidirectional number entity with zero stop.",
+        "data": {
+          "adapter": "Control interface"
+        }
+      },
+      "battery": {
+        "title": "Configure battery",
+        "description": "Indevolt: Select device and its total SOC. Use verified limits only (actions max 2400 W). Alternatively a signed number setpoint in W, zero = stop, 1 W step. Hardware must support this.",
+        "data": {
+          "name": "Name",
+          "soc": "Total battery SOC sensor",
+          "device": "Indevolt device",
+          "control": "Signed power setpoint (number)",
+          "reverse": "Reverse setpoint sign (positive = charging)",
+          "capacity": "Usable capacity",
+          "min_soc": "Minimum SOC / discharge lock",
+          "release": "Unlock above min. SOC",
+          "max_soc": "Maximum charging SOC",
+          "dmin": "Min. active discharge power",
+          "dmax": "Max. discharge power",
+          "cmin": "Min. active charge power",
+          "cmax": "Max. charge power",
+          "enabled": "Include battery in control",
+          "discharge_enabled": "Allow discharge",
+          "charge_enabled": "Allow surplus charging"
+        }
+      }
+    },
+    "error": {
+      "invalid_meter": "Choose distinct meters and a name.",
+      "invalid_battery": "Invalid SOC, capacity or power limits.",
+      "invalid_mapping": "SOC sensor must belong to the selected Indevolt device.",
+      "duplicate_battery": "Device, SOC or control is already configured.",
+      "invalid_settings": "Meter timeout must be at least the control interval.",
+      "invalid_thresholds": "Off threshold must be lower than on; stages must strictly increase."
+    },
+    "abort": {
+      "already_configured": "A central Smart NE controller is already configured.",
+      "disarm_first": "Disarm first and ensure no stop is pending.",
+      "last_battery": "Keep at least one configured battery.",
+      "one_battery": "Staging requires at least two batteries."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Smart NE",
+        "menu_options": {
+          "meter": "Grid measurement",
+          "settings": "Control settings",
+          "add": "Add battery",
+          "edit": "Edit battery",
+          "remove": "Remove battery",
+          "threshold": "Staging thresholds"
+        }
+      },
+      "meter": {
+        "title": "Grid measurement",
+        "description": "Select total power at the grid connection, not a phase or PV production. Internal import is positive, export negative. Setup sends no commands.",
+        "data": {
+          "meter": "Grid power sensor",
+          "meter_reverse": "Reverse sign (import negative)",
+          "backup": "Backup grid power sensor (optional)",
+          "backup_reverse": "Reverse backup sensor sign"
+        }
+      },
+      "settings": {
+        "title": "Control settings",
+        "description": "Settings apply system-wide. Charging starts disabled. Hardware control is off after restart.",
+        "data": {
+          "target": "Grid target",
+          "deadband": "Deadband ±",
+          "interval": "Control interval",
+          "meter_timeout": "Max. grid reading age",
+          "soc_timeout": "Max. SOC reading age",
+          "gain": "Control gain",
+          "ramp": "Max. total request change per cycle",
+          "discharge_limit": "Total discharge limit",
+          "charge_limit": "Total charge limit",
+          "rotation": "SOC rotation difference",
+          "weight": "SOC weighting",
+          "charge_enabled": "Allow surplus charging",
+          "discharge_enabled": "Allow discharge"
+        }
+      },
+      "add": {
+        "title": "Add battery",
+        "description": "indevolt = official HA actions; signed_number = documented bidirectional number entity with zero stop.",
+        "data": {
+          "adapter": "Control interface"
+        }
+      },
+      "edit": {
+        "title": "Select battery",
+        "description": "To change adapter type, remove and add the battery again.",
+        "data": {
+          "battery": "Battery"
+        }
+      },
+      "remove": {
+        "title": "Remove battery",
+        "description": "Remove only after verifying stop.",
+        "data": {
+          "battery": "Battery"
+        }
+      },
+      "battery": {
+        "title": "Configure battery",
+        "description": "Indevolt: Select device and its total SOC. Use verified limits only (actions max 2400 W). Alternatively a signed number setpoint in W, zero = stop, 1 W step. Hardware must support this.",
+        "data": {
+          "name": "Name",
+          "soc": "Total battery SOC sensor",
+          "device": "Indevolt device",
+          "control": "Signed power setpoint (number)",
+          "reverse": "Reverse setpoint sign (positive = charging)",
+          "capacity": "Usable capacity",
+          "min_soc": "Minimum SOC / discharge lock",
+          "release": "Unlock above min. SOC",
+          "max_soc": "Maximum charging SOC",
+          "dmin": "Min. active discharge power",
+          "dmax": "Max. discharge power",
+          "cmin": "Min. active charge power",
+          "cmax": "Max. charge power",
+          "enabled": "Include battery in control",
+          "discharge_enabled": "Allow discharge",
+          "charge_enabled": "Allow surplus charging"
+        }
+      },
+      "threshold": {
+        "title": "Device stage",
+        "description": "Select direction and stage, e.g. two devices.",
+        "data": {
+          "direction": "Direction",
+          "stage": "Number of active batteries"
+        }
+      },
+      "stage": {
+        "title": "Staging thresholds",
+        "description": "Stage {stage}, direction {direction}. On must exceed off.",
+        "data": {
+          "on": "Add at total demand",
+          "off": "Remove at total demand"
+        }
+      }
+    },
+    "error": {
+      "invalid_meter": "Choose distinct meters and a name.",
+      "invalid_battery": "Invalid SOC, capacity or power limits.",
+      "invalid_mapping": "SOC sensor must belong to the selected Indevolt device.",
+      "duplicate_battery": "Device, SOC or control is already configured.",
+      "invalid_settings": "Meter timeout must be at least the control interval.",
+      "invalid_thresholds": "Off threshold must be lower than on; stages must strictly increase."
+    },
+    "abort": {
+      "already_configured": "A central Smart NE controller is already configured.",
+      "disarm_first": "Disarm first and ensure no stop is pending.",
+      "last_battery": "Keep at least one configured battery.",
+      "one_battery": "Staging requires at least two batteries."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "grid_power": {
+        "name": "Grid power"
+      },
+      "planned_power": {
+        "name": "Planned power"
+      },
+      "commanded_power": {
+        "name": "Last sent power"
+      },
+      "status": {
+        "name": "Control status",
+        "state": {
+          "dry_run": "Dry run",
+          "active": "Active",
+          "waiting": "Waiting for reading",
+          "fault": "Fault – disarmed",
+          "stop_failed": "Stop failed",
+          "missing_data": "Missing readings"
+        }
+      },
+      "source": {
+        "name": "Active grid sensor"
+      },
+      "error": {
+        "name": "Last error"
+      },
+      "active_devices": {
+        "name": "Controlling batteries"
+      },
+      "soc": {
+        "name": "Total SOC"
+      },
+      "discharge_lock": {
+        "name": "Discharge lock",
+        "state": {
+          "locked": "Locked",
+          "unlocked": "Unlocked"
+        }
+      },
+      "meter_age": {
+        "name": "Grid reading age"
+      },
+      "meter_health": {
+        "name": "Grid reading status",
+        "state": {
+          "ok": "Fresh",
+          "not_configured": "Not configured",
+          "missing": "Entity missing",
+          "unknown": "Unknown",
+          "unavailable": "Unavailable",
+          "stale": "Stale",
+          "invalid_value": "Invalid value",
+          "invalid_unit": "Invalid unit",
+          "invalid_timestamp": "Invalid timestamp",
+          "future_timestamp": "Timestamp in future",
+          "invalid_config": "Invalid configuration"
+        }
+      },
+      "backup_age": {
+        "name": "Backup reading age"
+      },
+      "backup_health": {
+        "name": "Backup reading status",
+        "state": {
+          "ok": "Fresh",
+          "not_configured": "Not configured",
+          "missing": "Entity missing",
+          "unknown": "Unknown",
+          "unavailable": "Unavailable",
+          "stale": "Stale",
+          "invalid_value": "Invalid value",
+          "invalid_unit": "Invalid unit",
+          "invalid_timestamp": "Invalid timestamp",
+          "future_timestamp": "Timestamp in future",
+          "invalid_config": "Invalid configuration"
+        }
+      },
+      "soc_age": {
+        "name": "SOC reading age"
+      },
+      "soc_health": {
+        "name": "SOC reading status",
+        "state": {
+          "ok": "Fresh",
+          "not_configured": "Not configured",
+          "missing": "Entity missing",
+          "unknown": "Unknown",
+          "unavailable": "Unavailable",
+          "stale": "Stale",
+          "invalid_value": "Invalid value",
+          "invalid_unit": "Invalid unit",
+          "invalid_timestamp": "Invalid timestamp",
+          "future_timestamp": "Timestamp in future",
+          "invalid_config": "Invalid configuration"
+        }
+      },
+      "last_data_fault": {
+        "name": "Last reading fault"
+      },
+      "data_fault_count": {
+        "name": "Reading faults since load"
+      }
+    },
+    "switch": {
+      "armed": {
+        "name": "Hardware control enable"
+      },
+      "charge_enabled": {
+        "name": "Allow surplus charging"
+      },
+      "discharge_enabled": {
+        "name": "Allow discharge"
+      }
+    },
+    "number": {
+      "target": {
+        "name": "Grid target"
+      },
+      "deadband": {
+        "name": "Deadband ±"
+      },
+      "interval": {
+        "name": "Control interval"
+      },
+      "meter_timeout": {
+        "name": "Max. grid reading age"
+      },
+      "soc_timeout": {
+        "name": "Max. SOC reading age"
+      },
+      "gain": {
+        "name": "Control gain"
+      },
+      "ramp": {
+        "name": "Max. total request change per cycle"
+      },
+      "discharge_limit": {
+        "name": "Total discharge limit"
+      },
+      "charge_limit": {
+        "name": "Total charge limit"
+      },
+      "rotation": {
+        "name": "SOC rotation difference"
+      },
+      "weight": {
+        "name": "SOC weighting"
+      }
+    }
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "title": "Smart NE – Multi Battery Control",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Smart NE einrichten",
+        "description": "Gesamtleistung am Netzanschlusspunkt wählen, nicht eine Phase oder den PV-Ertrag. Import ist intern positiv, Export negativ. Keine Befehle beim Einrichten.",
+        "data": {
+          "name": "Name",
+          "meter": "Netzleistungssensor",
+          "meter_reverse": "Vorzeichen umkehren (Netzbezug negativ)",
+          "backup": "Ersatz-Netzleistungssensor (optional)",
+          "backup_reverse": "Vorzeichen des Ersatzsensors umkehren"
+        }
+      },
+      "adapter": {
+        "title": "Speicher-Schnittstelle",
+        "description": "indevolt = offizielle HA-Aktionen; signed_number = dokumentierte bidirektionale number-Entität mit 0 W Stopp.",
+        "data": {
+          "adapter": "Steuerungsschnittstelle"
+        }
+      },
+      "battery": {
+        "title": "Speicher konfigurieren",
+        "description": "Indevolt: Gerät und zugehörigen Gesamt-SOC wählen. Nur bestätigte Leistungsgrenzen setzen (Aktionen max. 2400 W). Alternativ: signierter number-Sollwert in W, 0 = Stopp, Schrittweite 1 W. Die reale Hardware muss das unterstützen.",
+        "data": {
+          "name": "Name",
+          "soc": "Gesamt-SOC-Sensor",
+          "device": "Indevolt-Gerät",
+          "control": "Signierter Leistungssollwert (number)",
+          "reverse": "Leistungsrichtung umkehren (positiv = Laden)",
+          "capacity": "Nutzbare Kapazität",
+          "min_soc": "Minimaler SOC / Entladesperre",
+          "release": "Wiederfreigabe über min. SOC",
+          "max_soc": "Maximaler Lade-SOC",
+          "dmin": "Min. aktive Entladeleistung",
+          "dmax": "Max. Entladeleistung",
+          "cmin": "Min. aktive Ladeleistung",
+          "cmax": "Max. Ladeleistung",
+          "enabled": "Speicher in Regelung einbeziehen",
+          "discharge_enabled": "Entladung erlauben",
+          "charge_enabled": "PV-Überschussladung erlauben"
+        }
+      }
+    },
+    "error": {
+      "invalid_meter": "Bitte unterschiedliche Zähler und einen Namen auswählen.",
+      "invalid_battery": "Ungültige SOC-, Kapazitäts- oder Leistungsgrenzen.",
+      "invalid_mapping": "Der SOC-Sensor muss zum gewählten Indevolt-Gerät gehören.",
+      "duplicate_battery": "Gerät, SOC oder Steuerschnittstelle bereits eingerichtet.",
+      "invalid_settings": "Messwert-Timeout muss mindestens dem Regelintervall entsprechen.",
+      "invalid_thresholds": "Abschaltschwelle kleiner als Zuschaltung; Stufen streng aufsteigend."
+    },
+    "abort": {
+      "already_configured": "Eine zentrale Smart-NE-Regelung ist bereits eingerichtet.",
+      "disarm_first": "Bitte die Steuerfreigabe ausschalten und prüfen, dass kein Stopp mehr aussteht.",
+      "last_battery": "Mindestens ein Speicher muss eingerichtet bleiben.",
+      "one_battery": "Schaltschwellen sind erst ab zwei Speichern erforderlich."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Smart NE konfigurieren",
+        "menu_options": {
+          "meter": "Netzmessung",
+          "settings": "Regelparameter",
+          "add": "Speicher hinzufügen",
+          "edit": "Speicher bearbeiten",
+          "remove": "Speicher entfernen",
+          "threshold": "Geräte-Schaltschwellen"
+        }
+      },
+      "meter": {
+        "title": "Netzmessung",
+        "description": "Gesamtleistung am Netzanschlusspunkt wählen, nicht eine Phase oder den PV-Ertrag. Import ist intern positiv, Export negativ. Keine Befehle beim Einrichten.",
+        "data": {
+          "meter": "Netzleistungssensor",
+          "meter_reverse": "Vorzeichen umkehren (Netzbezug negativ)",
+          "backup": "Ersatz-Netzleistungssensor (optional)",
+          "backup_reverse": "Vorzeichen des Ersatzsensors umkehren"
+        }
+      },
+      "settings": {
+        "title": "Regelparameter",
+        "description": "Parameter gelten für das Gesamtsystem. Ladefreigabe ist anfangs aus. Die Steuerfreigabe bleibt nach Neustart aus.",
+        "data": {
+          "target": "Netzsollwert",
+          "deadband": "Hysterese ±",
+          "interval": "Regelintervall",
+          "meter_timeout": "Max. Alter Netzmesswert",
+          "soc_timeout": "Max. Alter SOC",
+          "gain": "Regelverstärkung",
+          "ramp": "Max. Änderung der Gesamtanforderung pro Zyklus",
+          "discharge_limit": "Gesamte Entladegrenze",
+          "charge_limit": "Gesamte Ladegrenze",
+          "rotation": "SOC-Wechseldifferenz",
+          "weight": "SOC-Gewichtung",
+          "charge_enabled": "PV-Überschussladung erlauben",
+          "discharge_enabled": "Entladung erlauben"
+        }
+      },
+      "add": {
+        "title": "Speicher hinzufügen",
+        "description": "indevolt = offizielle HA-Aktionen; signed_number = dokumentierte bidirektionale number-Entität mit 0 W Stopp.",
+        "data": {
+          "adapter": "Steuerungsschnittstelle"
+        }
+      },
+      "edit": {
+        "title": "Speicher auswählen",
+        "description": "Adaptertyp kann nur durch Entfernen und Neuanlegen geändert werden.",
+        "data": {
+          "battery": "Speicher"
+        }
+      },
+      "remove": {
+        "title": "Speicher entfernen",
+        "description": "Nur nach geprüftem Stopp entfernen.",
+        "data": {
+          "battery": "Speicher"
+        }
+      },
+      "battery": {
+        "title": "Speicher konfigurieren",
+        "description": "Indevolt: Gerät und zugehörigen Gesamt-SOC wählen. Nur bestätigte Leistungsgrenzen setzen (Aktionen max. 2400 W). Alternativ: signierter number-Sollwert in W, 0 = Stopp, Schrittweite 1 W. Die reale Hardware muss das unterstützen.",
+        "data": {
+          "name": "Name",
+          "soc": "Gesamt-SOC-Sensor",
+          "device": "Indevolt-Gerät",
+          "control": "Signierter Leistungssollwert (number)",
+          "reverse": "Leistungsrichtung umkehren (positiv = Laden)",
+          "capacity": "Nutzbare Kapazität",
+          "min_soc": "Minimaler SOC / Entladesperre",
+          "release": "Wiederfreigabe über min. SOC",
+          "max_soc": "Maximaler Lade-SOC",
+          "dmin": "Min. aktive Entladeleistung",
+          "dmax": "Max. Entladeleistung",
+          "cmin": "Min. aktive Ladeleistung",
+          "cmax": "Max. Ladeleistung",
+          "enabled": "Speicher in Regelung einbeziehen",
+          "discharge_enabled": "Entladung erlauben",
+          "charge_enabled": "PV-Überschussladung erlauben"
+        }
+      },
+      "threshold": {
+        "title": "Gerätestufe",
+        "description": "Richtung und Stufe auswählen, z.B. ab zwei Geräten.",
+        "data": {
+          "direction": "Richtung (discharge = Entladen, charge = Laden)",
+          "stage": "Anzahl aktiver Speicher"
+        }
+      },
+      "stage": {
+        "title": "Schaltschwellen",
+        "description": "Stufe {stage}, Richtung {direction}. Die Zuschaltung liegt oberhalb der Abschaltung.",
+        "data": {
+          "on": "Zuschalten ab Gesamtanforderung",
+          "off": "Abschalten bis Gesamtanforderung"
+        }
+      }
+    },
+    "error": {
+      "invalid_meter": "Bitte unterschiedliche Zähler und einen Namen auswählen.",
+      "invalid_battery": "Ungültige SOC-, Kapazitäts- oder Leistungsgrenzen.",
+      "invalid_mapping": "Der SOC-Sensor muss zum gewählten Indevolt-Gerät gehören.",
+      "duplicate_battery": "Gerät, SOC oder Steuerschnittstelle bereits eingerichtet.",
+      "invalid_settings": "Messwert-Timeout muss mindestens dem Regelintervall entsprechen.",
+      "invalid_thresholds": "Abschaltschwelle kleiner als Zuschaltung; Stufen streng aufsteigend."
+    },
+    "abort": {
+      "already_configured": "Eine zentrale Smart-NE-Regelung ist bereits eingerichtet.",
+      "disarm_first": "Bitte die Steuerfreigabe ausschalten und prüfen, dass kein Stopp mehr aussteht.",
+      "last_battery": "Mindestens ein Speicher muss eingerichtet bleiben.",
+      "one_battery": "Schaltschwellen sind erst ab zwei Speichern erforderlich."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "grid_power": {
+        "name": "Netzleistung"
+      },
+      "planned_power": {
+        "name": "Berechnete Leistung"
+      },
+      "commanded_power": {
+        "name": "Zuletzt gesendete Leistung"
+      },
+      "status": {
+        "name": "Regelstatus",
+        "state": {
+          "dry_run": "Trockenlauf",
+          "active": "Aktiv",
+          "waiting": "Warte auf Messwert",
+          "fault": "Störung – Freigabe aus",
+          "stop_failed": "Stopp fehlgeschlagen",
+          "missing_data": "Messwerte fehlen"
+        }
+      },
+      "source": {
+        "name": "Aktiver Netzsensor"
+      },
+      "error": {
+        "name": "Letzter Fehler"
+      },
+      "active_devices": {
+        "name": "Regelnde Speicher"
+      },
+      "soc": {
+        "name": "Gesamt-SOC"
+      },
+      "discharge_lock": {
+        "name": "Entladesperre",
+        "state": {
+          "locked": "Gesperrt",
+          "unlocked": "Freigegeben"
+        }
+      },
+      "meter_age": {
+        "name": "Alter Netzmesswert"
+      },
+      "meter_health": {
+        "name": "Status Netzmesswert",
+        "state": {
+          "ok": "Aktuell",
+          "not_configured": "Nicht eingerichtet",
+          "missing": "Entität fehlt",
+          "unknown": "Unbekannt",
+          "unavailable": "Nicht verfügbar",
+          "stale": "Veraltet",
+          "invalid_value": "Ungültiger Wert",
+          "invalid_unit": "Falsche Einheit",
+          "invalid_timestamp": "Ungültiger Zeitstempel",
+          "future_timestamp": "Zeitstempel liegt in Zukunft",
+          "invalid_config": "Ungültige Konfiguration"
+        }
+      },
+      "backup_age": {
+        "name": "Alter Ersatzmesswert"
+      },
+      "backup_health": {
+        "name": "Status Ersatzmesswert",
+        "state": {
+          "ok": "Aktuell",
+          "not_configured": "Nicht eingerichtet",
+          "missing": "Entität fehlt",
+          "unknown": "Unbekannt",
+          "unavailable": "Nicht verfügbar",
+          "stale": "Veraltet",
+          "invalid_value": "Ungültiger Wert",
+          "invalid_unit": "Falsche Einheit",
+          "invalid_timestamp": "Ungültiger Zeitstempel",
+          "future_timestamp": "Zeitstempel liegt in Zukunft",
+          "invalid_config": "Ungültige Konfiguration"
+        }
+      },
+      "soc_age": {
+        "name": "Alter SOC-Messwert"
+      },
+      "soc_health": {
+        "name": "Status SOC-Messwert",
+        "state": {
+          "ok": "Aktuell",
+          "not_configured": "Nicht eingerichtet",
+          "missing": "Entität fehlt",
+          "unknown": "Unbekannt",
+          "unavailable": "Nicht verfügbar",
+          "stale": "Veraltet",
+          "invalid_value": "Ungültiger Wert",
+          "invalid_unit": "Falsche Einheit",
+          "invalid_timestamp": "Ungültiger Zeitstempel",
+          "future_timestamp": "Zeitstempel liegt in Zukunft",
+          "invalid_config": "Ungültige Konfiguration"
+        }
+      },
+      "last_data_fault": {
+        "name": "Letzte Messwertstörung"
+      },
+      "data_fault_count": {
+        "name": "Messwertstörungen seit Integrationsstart"
+      }
+    },
+    "switch": {
+      "armed": {
+        "name": "Steuerfreigabe (echte Befehle)"
+      },
+      "charge_enabled": {
+        "name": "PV-Überschussladung erlauben"
+      },
+      "discharge_enabled": {
+        "name": "Entladung erlauben"
+      }
+    },
+    "number": {
+      "target": {
+        "name": "Netzsollwert"
+      },
+      "deadband": {
+        "name": "Hysterese ±"
+      },
+      "interval": {
+        "name": "Regelintervall"
+      },
+      "meter_timeout": {
+        "name": "Max. Alter Netzmesswert"
+      },
+      "soc_timeout": {
+        "name": "Max. Alter SOC"
+      },
+      "gain": {
+        "name": "Regelverstärkung"
+      },
+      "ramp": {
+        "name": "Max. Änderung der Gesamtanforderung pro Zyklus"
+      },
+      "discharge_limit": {
+        "name": "Gesamte Entladegrenze"
+      },
+      "charge_limit": {
+        "name": "Gesamte Ladegrenze"
+      },
+      "rotation": {
+        "name": "SOC-Wechseldifferenz"
+      },
+      "weight": {
+        "name": "SOC-Gewichtung"
+      }
+    }
+  }
+}
